@@ -11,7 +11,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
-import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 
 import java.util.stream.Stream;
 
@@ -21,7 +20,7 @@ import java.util.stream.Stream;
  * as well as a certain distance of water only between the two ends.
  */
 
-public class BridgePlacement extends PlacementModifier {
+public class BridgePlacement implements PlacementModifier {
     public static final MapCodec<BridgePlacement> CODEC = RecordCodecBuilder.mapCodec((codec) ->
         codec.group(
             Codec.INT.fieldOf("length").forGetter((bridgePlacement) -> bridgePlacement.length),
@@ -68,8 +67,7 @@ public class BridgePlacement extends PlacementModifier {
         this.isZAxis = isZAxis;
     }
 
-    @Override
-    public Stream<BlockPos> getPositions(PlacementContext placementContext, RandomSource randomSource, BlockPos blockPos) {
+    private Stream<BlockPos> positions(PlacementContext placementContext, RandomSource randomSource, BlockPos blockPos) {
         // Mutable that is always at sea level
         BlockPos.MutableBlockPos seaLevelMutable = blockPos.mutable();
         int seaLevel = placementContext.getLevel().getSeaLevel() - 1;
@@ -201,7 +199,12 @@ public class BridgePlacement extends PlacementModifier {
     }
 
     @Override
-    public PlacementModifierType<?> type() {
-        return PlacementModifierTypeModule.BRIDGE_PLACEMENT;
+    public void modify(PlacementContext placementContext, RandomSource randomSource, BlockPos blockPos, java.util.function.Consumer<BlockPos> output) {
+        positions(placementContext, randomSource, blockPos).forEach(output);
+    }
+
+    @Override
+    public MapCodec<? extends PlacementModifier> codec() {
+        return CODEC;
     }
 }

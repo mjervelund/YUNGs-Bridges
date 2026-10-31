@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
-import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 
 
 import java.util.stream.Stream;
@@ -18,7 +17,7 @@ import java.util.stream.Stream;
  */
 
 
-public class RngInitializerPlacement extends PlacementModifier {
+public class RngInitializerPlacement implements PlacementModifier {
     private static final RngInitializerPlacement INSTANCE = new RngInitializerPlacement();
     public static final MapCodec<RngInitializerPlacement> CODEC = MapCodec.unit(() -> INSTANCE);
 
@@ -26,8 +25,7 @@ public class RngInitializerPlacement extends PlacementModifier {
         return INSTANCE;
     }
 
-    @Override
-    public Stream<BlockPos> getPositions(PlacementContext placementContext, RandomSource randomSource, BlockPos blockPos) {
+    private Stream<BlockPos> positions(PlacementContext placementContext, RandomSource randomSource, BlockPos blockPos) {
         long a = randomSource.nextLong() | 1L;
         long b = randomSource.nextLong() | 1L;
         randomSource.setSeed(((blockPos.getX() * a * 951873395712L + 12132586) * (blockPos.getZ() * b * 132899567841L + 9789717)) ^ 313281234);
@@ -35,7 +33,12 @@ public class RngInitializerPlacement extends PlacementModifier {
     }
 
     @Override
-    public PlacementModifierType<?> type() {
-        return PlacementModifierTypeModule.RNG_INITIALIZER_PLACEMENT;
+    public void modify(PlacementContext placementContext, RandomSource randomSource, BlockPos blockPos, java.util.function.Consumer<BlockPos> output) {
+        positions(placementContext, randomSource, blockPos).forEach(output);
+    }
+
+    @Override
+    public MapCodec<? extends PlacementModifier> codec() {
+        return CODEC;
     }
 }

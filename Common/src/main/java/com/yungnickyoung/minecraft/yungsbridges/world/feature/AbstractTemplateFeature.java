@@ -1,6 +1,5 @@
 package com.yungnickyoung.minecraft.yungsbridges.world.feature;
 
-import com.mojang.serialization.Codec;
 import com.yungnickyoung.minecraft.yungsbridges.YungsBridgesCommon;
 import com.yungnickyoung.minecraft.yungsbridges.world.processor.ITemplateFeatureProcessor;
 import net.minecraft.core.BlockPos;
@@ -8,7 +7,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
@@ -21,11 +19,10 @@ import java.util.Optional;
  * Includes functionality for applying additional processing after initial generation,
  * similar to Jigsaw structures.
  */
-public abstract class AbstractTemplateFeature<C extends FeatureConfiguration> extends Feature<C> {
+public abstract class AbstractTemplateFeature implements Feature {
     protected List<ITemplateFeatureProcessor> processors;
 
-    public AbstractTemplateFeature(Codec<C> codec) {
-        super(codec);
+    public AbstractTemplateFeature() {
         this.processors = useProcessors();
     }
 
@@ -57,7 +54,7 @@ public abstract class AbstractTemplateFeature<C extends FeatureConfiguration> ex
         BlockPos cornerPos,
         StructurePlaceSettings placement
     ) {
-        Optional<StructureTemplate> templateOptional = level.getLevel().getStructureManager().get(id);
+        Optional<StructureTemplate> templateOptional = level.getLevel().getStructureTemplateManager().get(id);
 
         if (templateOptional.isEmpty()) { // Unsuccessful creation. Name is probably invalid.
             YungsBridgesCommon.LOGGER.warn("Failed to create invalid feature {}", id);
